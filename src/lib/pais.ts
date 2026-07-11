@@ -50,10 +50,11 @@ export function parsePaisCsv(csv: string): ParsedDraw[] {
   return out;
 }
 
-export async function fetchPaisDraws(): Promise<ParsedDraw[]> {
+export async function fetchPaisDraws(snapshotUrl?: string): Promise<ParsedDraw[]> {
   const failures: string[] = [];
+  const urls = snapshotUrl ? [...PAIS_CSV_URLS, snapshotUrl] : PAIS_CSV_URLS;
 
-  for (const url of PAIS_CSV_URLS) {
+  for (const url of urls) {
     try {
       const res = await fetch(url, {
         headers: PAIS_HEADERS,
@@ -81,5 +82,5 @@ export async function fetchPaisDraws(): Promise<ParsedDraw[]> {
     }
   }
 
-  throw new Error(`all official download attempts failed: ${failures.join("; ")}`);
+  throw new Error(`all live and snapshot download attempts failed: ${failures.join("; ")}`);
 }

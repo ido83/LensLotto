@@ -106,6 +106,9 @@ scripts/decrypt-secrets.sh   # decrypts secrets.enc.yaml -> .env (npm run secret
 ## Notes
 
 - The Pais CSV endpoint is `https://www.pais.co.il/lotto/lotto_resultsDownload.aspx`. If Pais changes the format, adjust `src/lib/pais.ts` (the parser is defensive and skips anything it can't read).
+- Some cloud networks cannot connect to the Pais server. The updater retries the
+  official endpoint and then uses the bundled `public/pais-lotto.csv` snapshot.
+  Refresh that snapshot from the official endpoint when deploying newer draw data.
 - Data persists in the `pgdata` Docker volume; `docker compose down -v` wipes it.
 - This is for entertainment. Every combination has identical odds — statistics describe the past, not the future.
 - **For personal use only. The creator takes no responsibility for its use and is not affiliated with, endorsed by, or connected to the real Mifal HaPais in any way.**

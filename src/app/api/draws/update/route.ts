@@ -6,9 +6,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 // POST /api/draws/update -> pull the latest results from the Pais website
-export async function POST() {
+export async function POST(request: Request) {
   try {
-    const parsed = await fetchPaisDraws();
+    const snapshotUrl = new URL("/pais-lotto.csv", request.url).toString();
+    const parsed = await fetchPaisDraws(snapshotUrl);
 
     const existing = await prisma.draw.findMany({ select: { drawId: true } });
     const known = new Set(existing.map((d) => d.drawId));
