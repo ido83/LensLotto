@@ -26,7 +26,9 @@ export async function POST() {
       });
     }
 
-    const latest = await prisma.draw.findFirst({ orderBy: { drawId: "desc" } });
+    const latest = await prisma.draw.findFirst({
+      orderBy: [{ date: "desc" }, { drawId: "desc" }],
+    });
     return NextResponse.json({
       added: fresh.length,
       totalInDb: known.size + fresh.length,

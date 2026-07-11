@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
   const [draws, total] = await Promise.all([
     prisma.draw.findMany({
       where,
-      orderBy: { drawId: "desc" },
+      orderBy: [{ date: "desc" }, { drawId: "desc" }],
       skip: page * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
