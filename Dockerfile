@@ -4,8 +4,9 @@ RUN apk add --no-cache libc6-compat openssl
 
 # ---- deps ----
 FROM base AS deps
-COPY package.json package-lock.json* ./
-RUN npm install
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+RUN npm ci
 
 # ---- build ----
 FROM base AS build
