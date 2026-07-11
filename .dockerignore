@@ -1,0 +1,38 @@
+node_modules/
+.next/
+.git/
+.github/
+.superpowers/
+
+# Never send credentials or key material to the Docker daemon. Encrypted SOPS
+# files are safe in Git, but the image does not need them at build or runtime.
+.env
+.env.*
+*.env
+*.env.*
+secrets*.yaml
+secrets*.yml
+secrets*.json
+credentials*.yaml
+credentials*.yml
+credentials*.json
+*.decrypted.yaml
+*.decrypted.yml
+*.decrypted.json
+.sops.yaml
+*.agekey
+age-key*.txt
+keys.txt
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+
+# Development-only files.
+docs/
+*.md
+.DS_Store
+npm-debug.log*

@@ -1,0 +1,34 @@
+node_modules/
+.next/
+.superpowers/
+
+# Local environment files contain decrypted credentials.
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+
+# Unencrypted secret/config exports. The SOPS document is safe to commit.
+secrets*.yaml
+secrets*.yml
+secrets*.json
+credentials*.yaml
+credentials*.yml
+credentials*.json
+*.decrypted.yaml
+*.decrypted.yml
+*.decrypted.json
+!secrets.enc.yaml
+
+# Private keys and certificate bundles must never be committed.
+*.agekey
+age-key*.txt
+keys.txt
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
