@@ -76,6 +76,14 @@ The image scan mounts the Docker socket so Trivy can inspect the locally built
 `israeli-lotto:local` image. Only run repository-provided scanner definitions
 that you trust, because access to the Docker socket is security-sensitive.
 
+## Continuous integration
+
+GitHub Actions runs on pushes to `main`, pull requests, and manual dispatches.
+The workflow installs locked dependencies, generates the Prisma client, builds
+the Next.js application and Docker image, and scans the repository history with
+Gitleaks. It uses a nonfunctional CI database URL and requires no repository
+secrets.
+
 ## Project layout
 
 ```
