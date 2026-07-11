@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A set of numbers the user generated & saved
+model Ticket {
+  id        String   @id @default(cuid())
+  numbers   Int[] // 6 numbers, 1-37
+  strong    Int // strong number, 1-7
+  strategy  String
+  tags      String[] @default([])
+  createdAt DateTime @default(now())
+}
+
+// Official Israeli Lotto (Mifal HaPais) draw results
+model Draw {
+  drawId  Int      @id
+  date    DateTime
+  numbers Int[]
+  strong  Int
+}

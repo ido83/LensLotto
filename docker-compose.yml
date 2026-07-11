@@ -1,0 +1,108 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  app:
+    image: israeli-lotto:local
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  gitleaks:
+    image: ghcr.io/gitleaks/gitleaks:v8.30.0
+    profiles: [security]
+    working_dir: /repo
+    volumes:
+      - .:/repo:ro
+    command:
+      - dir
+      - --config=/repo/.gitleaks.toml
+      - --redact
+      - --no-banner
+      - --verbose
+      - /repo
+
+  trivy-fs:
+    image: aquasec/trivy:0.72.0
+    profiles: [security]
+    working_dir: /repo
+    volumes:
+      - .:/repo:ro
+      - trivy-cache:/root/.cache/trivy
+    command:
+      - fs
+      - --scanners=vuln,misconfig,secret
+      - --severity=UNKNOWN,MEDIUM,HIGH,CRITICAL
+      - --exit-code=1
+      - --skip-dirs=/repo/node_modules
+      - --skip-dirs=/repo/.next
+      - --skip-dirs=/repo/.git
+      - --skip-dirs=/repo/.superpowers
+      - --skip-files=/repo/.env
+      - --skip-files=/repo/secrets.enc.yaml
+      - /repo
+
+  trivy-license:
+    image: aquasec/trivy:0.72.0
+    profiles: [security]
+    working_dir: /scan
+    volumes:
+      - ./package.json:/scan/package.json:ro
+      - ./package-lock.json:/scan/package-lock.json:ro
+      - security-node-modules:/scan/node_modules
+      - trivy-cache:/root/.cache/trivy
+    command:
+      - fs
+      - --scanners=license
+      - --include-dev-deps
+      - --severity=UNKNOWN,MEDIUM,HIGH,CRITICAL
+      - --exit-code=1
+      - /scan
+
+  security-deps:
+    image: node:20-alpine
+    profiles: [security]
+    working_dir: /repo
+    volumes:
+      - ./package.json:/repo/package.json:ro
+      - ./package-lock.json:/repo/package-lock.json:ro
+      - security-node-modules:/repo/node_modules
+    command:
+      - npm
+      - ci
+      - --ignore-scripts
+
+  trivy-image:
+    image: aquasec/trivy:0.72.0
+    profiles: [security]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - trivy-cache:/root/.cache/trivy
+    command:
+      - image
+      - --scanners=vuln,misconfig,secret,license
+      - --image-config-scanners=misconfig,secret
+      - --severity=UNKNOWN,MEDIUM,HIGH,CRITICAL
+      - --exit-code=1
+      - israeli-lotto:local
+
+volumes:
+  pgdata:
+  security-node-modules:
+  trivy-cache:

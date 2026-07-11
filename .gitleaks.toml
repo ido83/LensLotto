@@ -1,0 +1,16 @@
+title = "Israeli Lotto Gitleaks configuration"
+useDefault = true
+
+# Local decrypted values must stay ignored by Git and Docker. Scanning them
+# would make every developer scan fail on credentials that are intentionally
+# present only on their machine.
+[allowlist]
+description = "Ignore local/generated files outside the repository artifact"
+paths = [
+  '''(^|/)\.env($|\.)''',
+  '''(^|/)secrets\.enc\.yaml$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)\.git/''',
+  '''(^|/)\.superpowers/''',
+]

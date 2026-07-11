@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #fff7ec;
+  --ink: #2b2140;
+  --pink: #ff3e8a;
+  --orange: #ff8a00;
+  --yellow: #ffc81a;
+  --cyan: #00c6d7;
+  --violet: #7c4dff;
+  --green: #00d68f;
+  --red: #ff3131;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image:
+    radial-gradient(60rem 30rem at 110% -10%, rgba(124, 77, 255, 0.14), transparent 60%),
+    radial-gradient(50rem 26rem at -20% 0%, rgba(255, 62, 138, 0.14), transparent 60%),
+    radial-gradient(40rem 24rem at 50% 120%, rgba(0, 198, 215, 0.12), transparent 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.chunky-btn {
+  @apply font-display font-bold rounded-2xl border-2 border-ink shadow-pop transition-transform;
+}
+.chunky-btn:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+.chunky-btn:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(43, 33, 64, 0.9);
+}
+.chunky-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.card {
+  @apply bg-white rounded-3xl border-2 border-ink/10 shadow-card;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="number"] {
+  @apply bg-white border-2 border-ink/15 rounded-xl px-3 py-2 outline-none transition-colors;
+}
+input[type="text"]:focus,
+input[type="date"]:focus,
+input[type="number"]:focus {
+  border-color: var(--violet);
+}
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
