@@ -4,6 +4,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import TicketCard from "./TicketCard";
 import type { Ticket } from "@/lib/types";
+import { readApiJson } from "@/lib/api";
+
+interface TicketsResponse {
+  tickets?: Ticket[];
+}
+
+interface ImportResponse {
+  imported: number;
+  skipped: number;
+}
 
 export default function HistoryTab() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -17,14 +27,21 @@ export default function HistoryTab() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const params = new URLSearchParams();
-    if (q.trim()) params.set("q", q.trim());
-    if (from) params.set("from", from);
-    if (to) params.set("to", to);
-    const res = await fetch(`/api/tickets?${params}`);
-    const data = await res.json();
-    setTickets(data.tickets ?? []);
-    setLoading(false);
+    try {
+      const params = new URLSearchParams();
+      if (q.trim()) params.set("q", q.trim());
+      if (from) params.set("from", from);
+      if (to) params.set("to", to);
+      const res = await fetch(`/api/tickets?${params}`);
+      const data = await readApiJson<TicketsResponse>(res);
+      setTickets(data.tickets ?? []);
+      setNotice("");
+    } catch (e) {
+      setTickets([]);
+      setNotice(e instanceof Error ? e.message : "Could not load tickets");
+    } finally {
+      setLoading(false);
+    }
   }, [q, from, to]);
 
   useEffect(() => {
@@ -76,8 +93,7 @@ export default function HistoryTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(json),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Import failed");
+      const data = await readApiJson<ImportResponse>(res);
       setNotice(`Imported ${data.imported} ticket(s)${data.skipped ? `, skipped ${data.skipped} invalid` : ""} ✓`);
       load();
     } catch (e) {

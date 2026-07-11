@@ -6,6 +6,12 @@ import Ball from "./Ball";
 import TagEditor from "./TagEditor";
 import { STRATEGIES, StrategyId } from "@/lib/strategies";
 import type { StatsSummary, Ticket } from "@/lib/types";
+import { readApiJson } from "@/lib/api";
+
+interface GenerateResponse {
+  tickets: Ticket[];
+  usedHistory: boolean;
+}
 
 export default function GenerateTab() {
   const [strategy, setStrategy] = useState<StrategyId>("random");
@@ -19,7 +25,7 @@ export default function GenerateTab() {
 
   useEffect(() => {
     fetch("/api/stats")
-      .then((r) => r.json())
+      .then((r) => readApiJson<StatsSummary>(r))
       .then(setStats)
       .catch(() => setStats(null));
   }, []);
@@ -33,8 +39,7 @@ export default function GenerateTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ strategy, count, tags }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Generation failed");
+      const data = await readApiJson<GenerateResponse>(res);
       setResults(data.tickets);
       setUsedHistory(data.usedHistory || strategy === "random");
     } catch (e) {

@@ -4,6 +4,17 @@ import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Ball from "./Ball";
 import type { Draw } from "@/lib/types";
+import { readApiJson } from "@/lib/api";
+
+interface DrawsResponse {
+  draws?: Draw[];
+  total?: number;
+}
+
+interface UpdateDrawsResponse {
+  added: number;
+  latestDraw?: Draw;
+}
 
 export default function DrawsTab() {
   const [draws, setDraws] = useState<Draw[]>([]);
@@ -18,15 +29,23 @@ export default function DrawsTab() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const params = new URLSearchParams({ page: String(page) });
-    if (q.trim()) params.set("q", q.trim());
-    if (from) params.set("from", from);
-    if (to) params.set("to", to);
-    const res = await fetch(`/api/draws?${params}`);
-    const data = await res.json();
-    setDraws(data.draws ?? []);
-    setTotal(data.total ?? 0);
-    setLoading(false);
+    try {
+      const params = new URLSearchParams({ page: String(page) });
+      if (q.trim()) params.set("q", q.trim());
+      if (from) params.set("from", from);
+      if (to) params.set("to", to);
+      const res = await fetch(`/api/draws?${params}`);
+      const data = await readApiJson<DrawsResponse>(res);
+      setDraws(data.draws ?? []);
+      setTotal(data.total ?? 0);
+      setNotice("");
+    } catch (e) {
+      setDraws([]);
+      setTotal(0);
+      setNotice(e instanceof Error ? e.message : "Could not load draws");
+    } finally {
+      setLoading(false);
+    }
   }, [q, from, to, page]);
 
   useEffect(() => {
@@ -39,8 +58,7 @@ export default function DrawsTab() {
     setNotice("");
     try {
       const res = await fetch("/api/draws/update", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Update failed");
+      const data = await readApiJson<UpdateDrawsResponse>(res);
       setNotice(
         data.added > 0
           ? `Added ${data.added} new draw(s). Latest: #${data.latestDraw?.drawId} 🎉`
